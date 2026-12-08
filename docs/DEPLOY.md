@@ -138,7 +138,7 @@ Settings, then Update, or from a shell `docker compose exec ivy /app/ivy update`
 2. asks GHCR for the digest of `:latest` and writes `ghcr.io/autumnsgrove/ivy@sha256:...` to
    `update-signal/requested`. The container never touches the Docker socket.
 
-On the host `ivy-update.path` fires, and `compose/watcher/update.sh` (as you, not root) pulls `main`
+On the host `ivy-update.path` fires, and `deploy/watcher/update.sh` (as you, not root) pulls `main`
 into the checkout, pins that exact digest in `.env`, pulls it, recreates the container and waits up
 to 5 minutes for the healthcheck. It writes `update-signal/result` (`ok` or `failed` with the reason)
 and the Settings screen shows it. Ivy itself restarts during this, so the page reconnects.

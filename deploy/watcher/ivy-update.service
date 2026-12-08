@@ -12,7 +12,7 @@ Type=oneshot
 # service), so root would add blast radius and nothing else.
 User=@USER@
 WorkingDirectory=@INSTALL_DIR@
-ExecStart=@INSTALL_DIR@/compose/watcher/update.sh
+ExecStart=@INSTALL_DIR@/deploy/watcher/update.sh
 
 # Must exceed the sum of update.sh's own timeouts: git pull (60) + unit re-sync
 # (60) + compose pull (300) + up (60) + healthcheck poll (300) = 780s worst

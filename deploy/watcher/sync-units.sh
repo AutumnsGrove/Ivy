@@ -2,7 +2,7 @@
 #
 # Re-syncs the watcher's own systemd unit files from this checkout into
 # /etc/systemd/system/ whenever they have drifted, so a fix landed in
-# compose/watcher/*.service|.path|.timer reaches an installed host through the
+# deploy/watcher/*.service|.path|.timer reaches an installed host through the
 # normal `ivy update` flow instead of needing a fresh install.sh run.
 #
 # This runs as root (it writes into /etc/systemd/system and calls systemctl), so
@@ -12,7 +12,7 @@ set -euo pipefail
 
 INSTALL_DIR="$1"
 DEPLOY_USER="$2"
-WATCHER_SRC="$INSTALL_DIR/compose/watcher"
+WATCHER_SRC="$INSTALL_DIR/deploy/watcher"
 UNIT_DIR="/etc/systemd/system"
 
 tmp_dir="$(mktemp -d)"

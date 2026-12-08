@@ -7,7 +7,7 @@
 #
 #   sudo ./install.sh
 #
-# Re-run it after reviewing a change to compose/watcher/sync-units.sh, to move
+# Re-run it after reviewing a change to deploy/watcher/sync-units.sh, to move
 # the pinned hash forward. The container image itself is pulled by docker
 # compose; nothing here builds or compiles anything.
 set -euo pipefail
@@ -28,7 +28,7 @@ fi
 
 UNIT_DIR="/etc/systemd/system"
 IVY_ETC="/etc/ivy"
-WATCHER_SRC="$INSTALL_DIR/compose/watcher"
+WATCHER_SRC="$INSTALL_DIR/deploy/watcher"
 SUDOERS_FILE="/etc/sudoers.d/ivy-watcher"
 
 echo "installing the Ivy update watcher"
@@ -38,7 +38,7 @@ echo "  deploy user: $DEPLOY_USER"
 # --- filesystem the container and watcher share --------------------------------
 # Ensure the checkout we are actually installing exists.
 if [ ! -d "$WATCHER_SRC" ]; then
-	echo "no compose/watcher under $INSTALL_DIR — is this the Ivy checkout?" >&2
+	echo "no deploy/watcher under $INSTALL_DIR — is this the Ivy checkout?" >&2
 	exit 1
 fi
 

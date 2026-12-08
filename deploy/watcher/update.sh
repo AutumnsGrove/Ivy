@@ -15,7 +15,7 @@
 # silently ship something the user never saw.
 set -euo pipefail
 
-# This script lives at <install_dir>/compose/watcher/update.sh, two levels below
+# This script lives at <install_dir>/deploy/watcher/update.sh, two levels below
 # the install root where .env and update-signal/ actually are.
 INSTALL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 ENV_FILE="$INSTALL_DIR/.env"

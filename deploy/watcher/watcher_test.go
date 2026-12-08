@@ -75,7 +75,7 @@ func runWatcherFor(t *testing.T, requested string, env ...string) run {
 	if err != nil {
 		t.Fatal(err)
 	}
-	scriptDir := filepath.Join(install, "compose", "watcher")
+	scriptDir := filepath.Join(install, "deploy", "watcher")
 	signal := filepath.Join(install, "update-signal")
 	bin := filepath.Join(install, "bin")
 	for _, d := range []string{scriptDir, signal, bin} {
@@ -186,5 +186,27 @@ func TestForeignImageIsRefused(t *testing.T) {
 	}
 	if r.requestRemains() {
 		t.Error("the refused request was left in place")
+	}
+}
+
+// The watcher lives in deploy/ (the house layout), not compose/, which is the
+// outbound-mail package. The units, the installer and the unit sync all name
+// the path, and a stale one only shows up on the host, so pin them together.
+func TestDeployLayoutAgrees(t *testing.T) {
+	for file, want := range map[string]string{
+		"ivy-update.service": "@INSTALL_DIR@/deploy/watcher/update.sh",
+		"sync-units.sh":      `"$INSTALL_DIR/deploy/watcher"`,
+		"../../install.sh":   `"$INSTALL_DIR/deploy/watcher"`,
+	} {
+		body, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(string(body), want) {
+			t.Errorf("%s does not reference %s", file, want)
+		}
+		if strings.Contains(string(body), "compose/watcher") {
+			t.Errorf("%s still mentions compose/watcher", file)
+		}
 	}
 }

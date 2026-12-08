@@ -5,6 +5,14 @@ Working note, not a project doc: where we are, what is next, and the one backlog
 `docs/qa-log.md`, review findings are in `papercuts.md`. It is tracked in git; **update it and commit
 it in the same stage as the work**, so the next session can resume after a context clear.
 
+2026-12-08, issue #27: `compose/watcher/` moved to `deploy/watcher/` to match the house layout. Only the
+watcher moved. `compose/` is also the outbound-mail Go package (the builder), and `backup/` is a Go package,
+so the issue's "rename `compose/`" was read as "move the deploy files out of it". `docker-compose.yml` stays
+at the root where `docker compose` finds it. **Operator on the potato:** pull, then re-run `sudo ./install.sh`
+once. The installed `ivy-update.service` still points at `compose/watcher/update.sh` and the pinned hash of
+`sync-units.sh` is at the old path, so the next Update click fails until then. BUILD-LOG, papercuts and
+handoffs keep the old path on purpose: they record what was true when written.
+
 last updated: 2026-10-26 (5e.2, the Waiting on list, is built; see "▶ Now"). Earlier, 2026-10-22 (chunks 7 and 8 planned after
 the Penguin Mail recon; see `docs/chunk6/` to `docs/chunk8/`). Earlier, 2026-10-22 (chunk 6 planned; see "▶ Now").
 Earlier, 2026-10-19 (5e.1, the summary chip, is built; see "▶ Now"). Earlier, 2026-10-16 (first real-mailbox run, see "▶ Now"; 5c.4 done; next is 5c.5, the labelled evaluation; 5b still waits at G2; see "▶ Now"). **Chunk 4 (send) is complete: 4a-4h are done.** **4h (rich text)** landed with the decisions settled in qa-log round 66 and `docs/handoffs/2026-10-06-4h-richtext-design.md`: the editor is `squire-rte` (MIT, zero deps, 16.1 KiB brotli, chosen over a 98.3 KiB minimal TipTap), both modes stay with rich as the default and the mode fixed once typed, a `bodyFormat` field is sanitised server-side with a derived `text/plain`, and the paste walker is our own allow-list. `docs/BUILD-LOG.md` has the entry. What is left is the operator's live checks. **4g is done** (outgoing attachments and images; round 65): gate G4 cleared the dependency question — browser-first image preparation, no server decoder and no new dependency, 25 MiB limits, inline `cid:` included. **4f is done** (the compose screen; round 64): the client calls and the new
@@ -433,7 +441,7 @@ PR). A new `update/` package resolves the `:latest` digest from GHCR, waits out 
 publish run before resolving (best-effort, optional `GITHUB_TOKEN`), and writes the host watcher's
 signal; `POST`/`GET /api/v1/update` expose it with a single in-process slot and a new `update.state`
 SSE hint, `ivy update` runs the same core, and the settings screen shows the real version and
-drives the Update button. `compose/watcher/update.sh` (systemd oneshot, unprivileged) pulls the
+drives the Update button. `deploy/watcher/update.sh` (systemd oneshot, unprivileged) pulls the
 exact digest, recreates the service, waits for the image healthcheck and rolls back on failure;
 `install.sh` installs the units, the hash-pinned root unit-re-sync wrapper and its sudoers rule.
 `make check`, the Go `-race` suite and the mock Playwright suite are green; the watcher's happy,

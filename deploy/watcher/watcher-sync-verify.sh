@@ -18,7 +18,7 @@
 set -euo pipefail
 
 INSTALL_DIR="$1"
-SCRIPT="$INSTALL_DIR/compose/watcher/sync-units.sh"
+SCRIPT="$INSTALL_DIR/deploy/watcher/sync-units.sh"
 PINNED_HASH_FILE="/etc/ivy/watcher-sync.sha256"
 
 if [ ! -f "$SCRIPT" ]; then
@@ -34,7 +34,7 @@ actual_hash="$(sha256sum "$SCRIPT" | awk '{print $1}')"
 pinned_hash="$(cat "$PINNED_HASH_FILE")"
 
 if [ "$actual_hash" != "$pinned_hash" ]; then
-	echo "compose/watcher/sync-units.sh has changed since it was last approved" >&2
+	echo "deploy/watcher/sync-units.sh has changed since it was last approved" >&2
 	echo "by install.sh (pinned: $pinned_hash, current: $actual_hash) — refusing" >&2
 	echo "to run it as root. Review the change, then re-run install.sh." >&2
 	exit 1
