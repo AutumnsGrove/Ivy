@@ -1776,3 +1776,16 @@ real browser or the potato.
   machine is loaded: it failed once in a run of `./jev/` alongside every other package (127 s against the usual ~30 s) and
   passed 5 of 5 on its own, with and without the 5c.3 changes. Not a defect in the gate. Fix when convenient by cancelling on
   a signal that the request has arrived (the fake already counts in-flight requests) instead of sleeping.
+
+- **N53 fixed 2026-12-14** · Moving the watcher from `compose/watcher/` to `deploy/watcher/` (`cefe182`) broke the
+  update path on any host installed before the move, and it broke it in a way nothing on the box reports: the
+  installed `ivy-update.service` still ran `/home/autumn/ivy/compose/watcher/update.sh`, so every trigger died at
+  `status=203/EXEC` (`Unable to locate executable`), `ivy-update.path` hit `unit-start-limit-hit` after five tries,
+  and `ivy update` sat waiting on a `result` file nothing would ever write. `install.sh` was correct; the host's
+  copy of `watcher-sync-verify.sh` was the pre-move revision, so the root-side re-sync that exists to catch exactly
+  this could not find `sync-units.sh` either. The chicken and egg is the trap: the flow that updates the unit files
+  is the flow the unit files start. Fixed by re-running install.sh's three root steps by hand (copy the wrapper,
+  re-pin `sha256sum deploy/watcher/sync-units.sh` into `/etc/ivy/watcher-sync.sha256`, run the wrapper), then
+  `systemctl reset-failed` and `restart ivy-update.path`; the re-sync then rewrote the service unit and the update
+  went through (`r603.f96e8e3`). Worth deciding whether `install.sh` should also rewrite the *path* triggered units
+  on upgrade, or whether the deployment doc should say "re-run install.sh after any change to `deploy/`".
