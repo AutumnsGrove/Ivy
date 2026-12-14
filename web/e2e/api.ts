@@ -396,10 +396,10 @@ function bodyDocument(id: string): Reply | null {
 	const message = mock.inbox.find((x) => x.id === id);
 	if (!message) return notFound('No such message');
 	const body = mock.messageBody(id);
-	// The fixture's inline logo points at the .ico, whose natural size both
-	// engine families report as 0; use the PNG so the load assertion is real.
+	// The fixture's inline logo points at the vector; use the PNG so the load
+	// assertion has a bitmap with a real natural size behind it.
 	const inner = (body.html ?? body.paragraphs.map((p) => `<p>${escapeHTML(p)}</p>`).join('')).replace(
-		'/favicon.ico',
+		'/favicon.svg',
 		'/favicon-32.png'
 	);
 	return {

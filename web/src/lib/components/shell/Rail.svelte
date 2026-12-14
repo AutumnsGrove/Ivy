@@ -16,7 +16,7 @@
 </script>
 
 <nav class="rail" aria-label="Main">
-	<img class="logo" src="/icon-256.png" alt="Ivy" />
+	<img class="logo" src="/favicon.svg" alt="Ivy" />
 	{#each main as { href, label, icon: Icon } (href)}
 		<a {href} class="item" class:on={active(href)} aria-label={label} aria-current={active(href) ? 'page' : undefined}>
 			<Icon />

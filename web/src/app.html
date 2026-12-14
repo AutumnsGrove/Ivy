@@ -4,8 +4,11 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="text-scale" content="scale" />
-		<link rel="icon" href="/favicon.ico" sizes="48x48" />
+		<!-- The vector is the master, so every tab gets the same art at its own size. iOS is the exception below. -->
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
 		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+		<!-- iOS reads nothing but this for the Home Screen icon, and it must be opaque: that is what turns the
+		     letter tile into the app. -->
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<link rel="manifest" href="/manifest.webmanifest" />
 		<meta name="theme-color" content="#070d13" media="(prefers-color-scheme: dark)" />

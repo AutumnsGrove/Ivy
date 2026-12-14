@@ -181,7 +181,7 @@ const maraBody: Omit<MailMessage, keyof MailSummary> = {
 	cc: [{ name: 'Taro Kimura', address: 'taro@example.com', personId: 'p-tk' }],
 	// Purelymail adds no verdicts today, so the honest default is "none".
 	auth: { state: 'none' },
-	html: '<p>Hi there,</p><p>I found Grove through a friend, and I&#39;ve been writing on a small blog for about six years. Before I set anything up, I wanted to ask whether I can bring my old posts with me, and whether the images come along too.</p><p>No rush at all. Thank you for building something so gentle.</p><img src="/favicon.ico" alt="inline logo" width="32" height="32">',
+	html: '<p>Hi there,</p><p>I found Grove through a friend, and I&#39;ve been writing on a small blog for about six years. Before I set anything up, I wanted to ask whether I can bring my old posts with me, and whether the images come along too.</p><p>No rush at all. Thank you for building something so gentle.</p><img src="/favicon.svg" alt="inline logo" width="32" height="32">',
 	paragraphs: [
 		'Hi there,',
 		"I found Grove through a friend, and I've been writing on a small blog for about six years. Before I set anything up, I wanted to ask whether I can bring my old posts with me, and whether the images come along too.",

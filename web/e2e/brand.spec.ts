@@ -3,7 +3,7 @@ import { expect, test } from './api';
 test.describe('app icon', () => {
 	test('declares a favicon, an iOS home-screen icon and a manifest', async ({ page }) => {
 		await page.goto('/');
-		await expect(page.locator('link[rel="icon"][href="/favicon.ico"]')).toHaveCount(1);
+		await expect(page.locator('link[rel="icon"][href="/favicon.svg"]')).toHaveCount(1);
 		await expect(page.locator('link[rel="icon"][type="image/png"][sizes="32x32"]')).toHaveCount(1);
 		await expect(page.locator('link[rel="apple-touch-icon"][href="/apple-touch-icon.png"]')).toHaveCount(1);
 		await expect(page.locator('link[rel="manifest"]')).toHaveCount(1);
@@ -14,7 +14,7 @@ test.describe('app icon', () => {
 		const manifest = await (await request.get('/manifest.webmanifest')).json();
 		expect(manifest.name).toBe('Ivy');
 		const urls = [
-			'/favicon.ico',
+			'/favicon.svg',
 			'/favicon-32.png',
 			'/apple-touch-icon.png',
 			...manifest.icons.map((i: { src: string }) => i.src)

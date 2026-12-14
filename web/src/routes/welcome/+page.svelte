@@ -11,7 +11,7 @@
 			<Button variant="primary" size="lg" block href="/">Take me to my inbox</Button>
 		</div>
 	{/if}
-	<div class="halo"><img class="logo" src="/icon-256.png" alt="Ivy" /></div>
+	<div class="halo"><img class="logo" src="/favicon.svg" alt="Ivy" /></div>
 	<h1>Ivy</h1>
 	<p class="tag">A quiet place for your mail.</p>
 	<div class="cta">

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="512" height="512" role="img" aria-label="Ivy">
+  <!--
+    Ivy's master icon, and the only source of the art. Every other file in this directory is generated from it
+    by homelab/scripts/make_icons.sh, which also copies this file to favicon.svg so there is one copy of the
+    shapes. Do not edit the copies.
+
+      ~/Documents/Projects/homelab/scripts/make_icons.sh web/static/app-icon.svg web/static
+
+    The mark is an inbox with an ivy sprig growing out of it: a tray whose lip dips to a point in the middle,
+    and from that point a stem rises with a leaf either side and a bud at the tip. The tray is the mail, the
+    sprig is the garden, and the notch is what makes the pot a tray rather than a pot.
+
+    Geometry, on a 32 unit grid. The colours are the app's own tokens in sRGB, because the field has to be the
+    page tone and the glyph has to be the accents:
+      field   the page tone, #070d13, full bleed
+      tray    the moonlight lilac accent, #c4b5fd, stroked 2.3 with the field inside it, so it reads as an
+              open tray and not a filled box
+      sprig   the green accent, #4ade80
+      tray    top edge at 18.4, sides at 7.8 and 24.2, bottom at 25.5 with 2.6 corners
+      notch   13.3 to 18.7 along the top edge, meeting at 16, 20.9: the lip, and the stem's way out
+      stem    1.6 wide, from 21 to 9.4, with a single S so it is not a stick
+      leaves  two elliptical lenses: bases on the stem at 14.9 and 12.6, tips at 10.6, 10.4 and 21.2, 7.8
+      bud     base at 9.6, tip at 4.2, narrower than the leaves
+
+    The tray is drawn with the field colour inside it and the stem is drawn after, so the stem starts inside the
+    notch and the tray still reads as one object. At 16 px the silhouette is the whole mark: a lilac tray with a
+    green bud over it, which is why the notch is a point and not a shallow dip.
+
+    Nothing reaches past the central 80% circle, radius 12.8 (the farthest point is the tray's bottom corners at
+    about 12.7), so this one file is both the any and the maskable art and no second master is needed. The field
+    must stay opaque and full bleed: iOS masks the corners itself and ignores alpha.
+
+    The declared size is 512 and the viewBox is 32: make_icons.sh rasterises a master at the size it declares and
+    then resamples, so a master declared at 32 would make every committed PNG an upscaled 32 px bitmap. CoreSVG
+    also refuses a comment that contains a double hyphen, so keep them out of this file.
+
+    The generated art this replaces (docs/design/brand) was an image-model render; the house rule wants one
+    hand-authored master per app, flat, with no gradient, shadow or photograph in it. This is that drawing.
+  -->
+  <rect width="32" height="32" fill="#070d13"/>
+  <path d="M7.8 18.4H13.3L16 20.9 18.7 18.4H24.2V22.9A2.6 2.6 0 0 1 21.6 25.5H10.4A2.6 2.6 0 0 1 7.8 22.9Z"
+    fill="#070d13" stroke="#c4b5fd" stroke-width="2.3" stroke-linejoin="round"/>
+  <path d="M16 21C16.9 18.5 15.1 16 16 13.4 16.6 11.7 16 10.4 16 9.4" fill="none"
+    stroke="#4ade80" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M15.8 14.9A4.01 4.01 0 0 1 10.6 10.4A4.01 4.01 0 0 1 15.8 14.9Z" fill="#4ade80"/>
+  <path d="M16.2 12.6A4.05 4.05 0 0 1 21.2 7.8A4.05 4.05 0 0 1 16.2 12.6Z" fill="#4ade80"/>
+  <path d="M16 9.6A3.12 3.12 0 0 1 15.3 4.2A3.12 3.12 0 0 1 16 9.6Z" fill="#4ade80"/>
+</svg>
