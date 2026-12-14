@@ -2246,3 +2246,22 @@ three vines.
    and the welcome screen (both now use `/favicon.svg`) and the `.ico` was a second copy of the art. The
    generated 1024 px renders in `docs/design/brand/` were deleted for the same reason, and the two files that
    used them (the README and the mark's own documentation) now point at the master.
+
+## GO-2026-7029 and GO-2026-7052: two pins, not a sweep (2026-12-14, agent)
+
+`govulncheck` went red on `main` minutes after the icon landed, on two advisories that were not in the
+database when the previous run happened (the icon change touches no Go code). Same rule as GO-2026-6865:
+only what the scan names moves.
+
+1. **`github.com/emersion/go-smtp` v0.25.0 → v0.25.1.** GO-2026-7029, unbounded memory allocation during a
+   BDAT transaction, reachable from `internal/mailworld`'s fake server calling `smtp.Server.Serve`.
+2. **`golang.org/x/net` v0.62.0 → v0.64.0.** GO-2026-7052, reachable through `http.Client` in `update` and
+   through the server's own HTTP/2 paths. `go mod tidy` carried the x/sys, x/text, x/tools, x/mod and x/sync
+   bumps that v0.64.0 requires, and nothing else.
+3. **The stdlib half of GO-2026-7052 is a toolchain change, not a code change.** It is fixed in Go 1.27.5, so
+   there is nothing to pin here: CI installs `1.27` and gets the latest patch. Checked by hand with
+   `GOTOOLCHAIN=go1.27.5 go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...`, which reports 0 reachable
+   vulnerabilities; the local 1.27.3 toolchain still reports the five stdlib traces, which is the older
+   toolchain and not a finding in this repository.
+4. **The suite ran before the push:** `go test ./...` green, and `-race` on `smtp`, `send`, `update`,
+   `internal/mailworld` and `gateway`. No test changed, because neither bump changes a behaviour we rely on.
