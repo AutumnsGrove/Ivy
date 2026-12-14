@@ -846,5 +846,6 @@ what remains besides it is the operator's live checks.
   full history, branch ruleset + required checks, secret scanning) are the operator's checklist.
 - Lore feature names (deferred); Purelymail follow-ups (auth headers, Resend DMARC, alias/send-as
   scope, seeding the dev mailbox); a Jev labelled corpus for real-mail accuracy.
-- Housekeeping: the icon recipe is in `docs/design/brand/README.md`; the stray parent `node_modules`
-  noted in round 28.
+- Housekeeping: the icon recipe is in `docs/design/brand/README.md` and the choosing is on the
+  board at `docs/design/icon.html`; the mark still wants one look on the real iPhone's Home
+  Screen (issue #28); the stray parent `node_modules` noted in round 28.

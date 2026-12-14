@@ -1673,3 +1673,31 @@ switch on `/settings/smart`; nothing spends until it is on. Choices to confirm a
   five-test E2E spec on phone and desktop.
 - **Not done:** the operator's live read on her real Sent mail; a marker in the reader; a count on the nav; whether sent mail
   should go through a sensitive-content check first (qa-log 5e.2 choice 5); no "ask now" button for a backlog bigger than 12.
+
+## 5b: the app icon, redrawn and pinned (2026-12-13; issue 28)
+
+The Home Screen was a letter tile on iOS until this landed: there was no `apple-touch-icon.png`, no maskable
+art, and the mark itself was an image-model render, which the house rule (homelab 2.16) no longer allows.
+
+- **The master** is `web/static/app-icon.svg`: an inbox tray with a V lip and an ivy sprig out of the dip, on a
+  32 unit grid, declared at 512, three flat colours from `tokens.css`. Opaque and full bleed, with every painted
+  point inside the central 80% circle (radius 12.8), so the same file serves `any` and `maskable`.
+- **The set** is rendered from it by `homelab/scripts/make_icons.sh` and committed: `favicon.svg`,
+  `favicon-32.png`, `apple-touch-icon.png` (180, opaque), `icon-192.png`, `icon-512.png`, `maskable-192.png`,
+  `maskable-512.png`. Nothing regenerates them at build time.
+- **The manifest** gained `scope`, the vector as `sizes: any`, and separate `purpose: any` and
+  `purpose: maskable` entries; `theme_color` and `background_color` are the field colour, so the status bar and
+  the tile agree at the edge of the screen. `app.html` links the vector, the 32 px PNG, the touch icon (the only
+  thing iOS reads) and the manifest.
+- **Two files left:** `icon-256.png` was a size in no standard and `favicon.ico` was a second copy of the art.
+  The rail and the welcome screen now show `/favicon.svg`. The generated 1024 px renders in `docs/design/brand/`
+  were deleted with them, so no generated art remains in the repo.
+- **Tests:** `web/src/lib/manifest.test.ts` (15) pins the manifest shape, that every listed file exists and is
+  the size it declares, that no entry combines purposes, that the field is the theme colour, that the set is
+  complete, that `favicon.svg` is the master byte for byte, and that the master is 512 on a 32 grid, opaque,
+  flat, three colours, and free of images, masks and gradients. Each was watched failing first by combining the
+  purposes, by dropping the touch-icon link, and by recolouring the master's field. `web/e2e/brand.spec.ts` now
+  asks for the vector instead of the `.ico`, and checks the old two files are gone.
+- **Not done:** the e2e specs did not run locally (Playwright's browser build is not in the local cache and the
+  download timed out), so CI is the first run for `brand.spec.ts`. Nothing has been looked at on the real iPhone
+  yet, which is the one check that matters for a Home Screen tile: add it to the Home Screen and read it at 60.

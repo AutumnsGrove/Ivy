@@ -2208,3 +2208,37 @@ our own `internal/compress` middleware), fixed upstream in v1.20.2. The temptati
    holds no shared mutable state, and CI's `test (race, integration through mailworld)` step is
    green. Recorded here so the next sighting is the second one, which is when it stops being a
    flake.
+
+## The app icon: an inbox with a sprig, drawn by hand (2026-12-13, operator; issue 28)
+
+The house rule (homelab `docs/project-start.md` 2.16) wants one hand-authored master SVG per app, flat and
+original, rendered to a committed set. Ivy's mark was a generated image of a glowing leaf with fireflies, so
+the art had to be redrawn, not re-rendered. The operator's brief for the redraw was an inbox wrapped in two or
+three vines.
+
+1. **What the mark is.** An inbox tray with a V lip, and an ivy sprig growing out of the dip: a stem, a leaf
+   either side, a bud at the tip. The tray is the mail and the sprig is the garden; the dip is where the stem
+   comes out, so it is doing work rather than decorating. Accepted: it reads at 16 px as a lilac tray with a
+   green bud above it.
+2. **How the direction was found.** The leaves-and-vines directions drawn straight into SVG were all worse than
+   the generated references: a leaf at 16 px is an anonymous blob, a wreath of vine around a tray grew horns at
+   32 px, and a vine tied across the tray hid the lip. A cheap image model (OpenRouter,
+   `google/gemini-3.1-flash-lite-image`) was used for reference only, eight prompts, about three cents, and the
+   operator picked a tray with a sprig rising out of it. The generated images are not committed: the master is
+   hand-authored geometry (a stroked tray, an S stem, three elliptical lenses), and the board at
+   `docs/design/icon.html` draws the shipped file's own numbers.
+3. **Two colours, not one.** The estate's family rule is one accent per app, and all-lilac was quieter. Green
+   won because a lilac stem disappears against a lilac tray exactly where it leaves it, and because green is
+   already Ivy's second accent (`--accent-green`); the tile reads as two colours at a glance. Field `#070d13`,
+   tray `#c4b5fd`, sprig `#4ade80`, all of them existing tokens.
+4. **The tray is outlined, not filled.** A solid body turns the mark into a pot with a plant in it and, at
+   16 px, a filled square with a green smear. Stroking the tray at 2.3 with the page tone inside it keeps the
+   opening legible, which is the whole reason it reads as an inbox.
+5. **The lip dips to a point.** A shallow V read as a smile and a straight lip read as a box; the point is
+   where the stem emerges.
+6. **One master for both purposes.** The farthest painted point is a tray corner at about 12.7 of the safe
+   circle's 12.8, so the `any` and `maskable` entries share one file and there is no second master to drift.
+7. **`icon-256.png` and `favicon.ico` are gone.** Neither is in the house set; the 256 was a logo in the rail
+   and the welcome screen (both now use `/favicon.svg`) and the `.ico` was a second copy of the art. The
+   generated 1024 px renders in `docs/design/brand/` were deleted for the same reason, and the two files that
+   used them (the README and the mark's own documentation) now point at the master.
