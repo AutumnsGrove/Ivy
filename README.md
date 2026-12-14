@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="web/static/app-icon.svg" alt="Ivy" width="120">
+  <img src="docs/design/brand/icon-rounded.png" alt="Ivy" width="120">
 </p>
 
 # Ivy

@@ -14,6 +14,11 @@ the master), `favicon-32.png`, `apple-touch-icon.png` (180, opaque), `icon-192.p
 `maskable-192.png` and `maskable-512.png`. The mark stays inside the central 80% circle, so the same
 master is both the `any` and the `maskable` art.
 
+`icon-rounded.png` is the README's copy, and the only file here: the same master rendered at 512 with a
+22.4% corner radius on a transparent background, because GitHub strips `style`, so the README cannot round
+the tile itself. It is not part of the app set and no manifest lists it; it only has to be redrawn when the
+master is.
+
 What the art is, why the tray's lip dips to a point, and what was rejected are on the board at
 `docs/design/icon.html`. The colours are `#070d13` (the page tone, also `theme_color` in the manifest),
 `#c4b5fd` (the moonlight-lilac accent, the tray) and `#4ade80` (the green accent, the sprig).
