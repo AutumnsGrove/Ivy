@@ -82,7 +82,8 @@ An environment password always beats the app's stored one.
 cd ~/ivy
 docker compose up -d
 docker compose logs -f ivy          # look for: ivy <version> listening on 0.0.0.0:8418
-curl -s http://127.0.0.1:8418/api/v1/health
+curl -s http://127.0.0.1:8418/healthz          # the monitor's shape: {"status":"ok","version":"rNNN.sha"}
+curl -s http://127.0.0.1:8418/api/v1/health    # the same answer plus each database's state
 docker compose ps                   # the image's own healthcheck should say "healthy"
 ```
 

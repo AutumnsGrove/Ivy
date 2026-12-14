@@ -2265,3 +2265,24 @@ only what the scan names moves.
    toolchain and not a finding in this repository.
 4. **The suite ran before the push:** `go test ./...` green, and `-race` on `smtp`, `send`, `update`,
    `internal/mailworld` and `gateway`. No test changed, because neither bump changes a behaviour we rely on.
+
+## `/healthz`, the shape the house probes (2026-12-14, operator)
+
+The house sheet (homelab `docs/project-start.md` 2.16) says every app on the box answers `/healthz` with
+exactly `{"status":"ok","version":"r<count>.<sha>"}` and touches nothing, because Meridian's tile is that
+response. Ivy answered only `/api/v1/health`, which pings both databases, so the probe was a page of HTML
+and the tile could not exist.
+
+1. **`GET /healthz` is its own route, not an alias.** It is written by hand rather than through the JSON
+   encoder: two fields, no trailing newline, no store, no clock, no lock. The test constructs the server
+   with no databases at all, so any read would panic rather than be merely unasserted.
+2. **It keeps the host guard and gains `no-store`.** A rebound page must not read even the version, and
+   nothing in front of Ivy should cache a health answer. Meridian probes from the box, which is loopback
+   and always allowed.
+3. **The container healthcheck stays on `/api/v1/health`.** That is the different question: the update
+   watcher rolls back an image whose container never turns healthy, and "touches nothing" would call a
+   broken database healthy. The two endpoints now mean what they say: `/healthz` is "the process is up",
+   `/api/v1/health` is "the process and both databases are up".
+4. **Tests:** `gateway/healthz_test.go` pins the exact body and content type, that the frontend shell never
+   shadows it, that it is read-only (POST is 405), and that the host guard still refuses a foreign name.
+   All four were watched failing first, against the old routing, as a 404 and as the app shell.

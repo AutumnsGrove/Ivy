@@ -11,6 +11,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 
@@ -253,6 +254,10 @@ func (s *Server) Handler() http.Handler {
 	}
 
 	root := http.NewServeMux()
+	// homelab's project sheet (2.16): every app on the box answers /healthz with exactly two fields and
+	// touches nothing, because the Meridian tile is that response. It keeps the host guard, since a
+	// rebound page must not be able to read even this, and no-store, so nothing in front of Ivy caches it.
+	root.Handle("GET /healthz", s.hostGuard(noStore(http.HandlerFunc(s.healthz))))
 	root.Handle("/api/", s.hostGuard(noStore(apiCSP(compress.Middleware(originGuard(jsonErrors(api)))))))
 	if s.static != nil {
 		root.Handle("/", asset.FileServer(s.static))
@@ -360,6 +365,15 @@ func originGuard(next http.Handler) http.Handler {
 
 func (s *Server) handleVersion(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, versionResponse{Version: s.version})
+}
+
+// healthz is the one shape an outside monitor parses, so it is written by hand instead of through an
+// encoder: two fields, no trailing newline, no database, no clock, no lock. s.dbs is never touched, which
+// is why it answers even while the store is busy or broken.
+func (s *Server) healthz(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	fmt.Fprintf(w, `{"status":"ok","version":%s}`, strconv.Quote(s.version))
 }
 
 func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
