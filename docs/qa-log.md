@@ -2092,7 +2092,7 @@ choices made while building it:
    other Jev-question switch. The bar is **0.65**, low on purpose (a missed wait is silent; a false one is one tap to dismiss).
 4. **"Stop waiting" is the operator's own and lives in `state.db`** (migration 22, `waiting_stopped`), keyed by the **sent
    message's content key**, not the thread: a later message in the same thread is a new wait. Bounded at 2000 (oldest forgotten).
-5. **Sent mail is sent to Jev on the same footing as Inbox mail** (the shared call carries the text; the safety checks run on the
+8. **Sent mail is sent to Jev on the same footing as Inbox mail** (the shared call carries the text; the safety checks run on the
    same call). The two safety checks are Inbox-only, so a sent message holding a password is not checked first. Say if Waiting on
    should skip sent mail until a check has run on it.
 6. **No count on the nav row.** Counting would mean asking Jev on every nav render. `GET /waiting` is always a 200; with the
@@ -2225,20 +2225,24 @@ three vines.
    32 px, and a vine tied across the tray hid the lip. A cheap image model (OpenRouter,
    `google/gemini-3.1-flash-lite-image`) was used for reference only, eight prompts, about three cents, and the
    operator picked a tray with a sprig rising out of it. The generated images are not committed: the master is
-   hand-authored geometry (a stroked tray, an S stem, three elliptical lenses), and the board at
+   hand-authored geometry (a stroked tray, an S stem, leaves of two elliptical arcs), and the board at
    `docs/design/icon.html` draws the shipped file's own numbers.
 3. **Two colours, not one.** The estate's family rule is one accent per app, and all-lilac was quieter. Green
    won because a lilac stem disappears against a lilac tray exactly where it leaves it, and because green is
    already Ivy's second accent (`--accent-green`); the tile reads as two colours at a glance. Field `#070d13`,
    tray `#c4b5fd`, sprig `#4ade80`, all of them existing tokens.
-4. **The tray is outlined, not filled.** A solid body turns the mark into a pot with a plant in it and, at
+4. **The leaves are drawn, not filled.** An outline of two arcs with a midrib from base to tip, filled with the
+   page tone so the stem does not show through. A filled leaf loses the middle line and reads as a bud at every
+   size; the outline keeps it a leaf, and the midrib is what still says "drawing" at 60 px. The bud is the same
+   construction, narrower. At 16 px the outline is near the pixel and the silhouette carries the mark.
+5. **The tray is outlined, not filled.** A solid body turns the mark into a pot with a plant in it and, at
    16 px, a filled square with a green smear. Stroking the tray at 2.3 with the page tone inside it keeps the
    opening legible, which is the whole reason it reads as an inbox.
-5. **The lip dips to a point.** A shallow V read as a smile and a straight lip read as a box; the point is
+6. **The lip dips to a point.** A shallow V read as a smile and a straight lip read as a box; the point is
    where the stem emerges.
-6. **One master for both purposes.** The farthest painted point is a tray corner at about 12.7 of the safe
+7. **One master for both purposes.** The farthest painted point is the bud's tip at about 12.5 of the safe
    circle's 12.8, so the `any` and `maskable` entries share one file and there is no second master to drift.
-7. **`icon-256.png` and `favicon.ico` are gone.** Neither is in the house set; the 256 was a logo in the rail
+8. **`icon-256.png` and `favicon.ico` are gone.** Neither is in the house set; the 256 was a logo in the rail
    and the welcome screen (both now use `/favicon.svg`) and the `.ico` was a second copy of the art. The
    generated 1024 px renders in `docs/design/brand/` were deleted for the same reason, and the two files that
    used them (the README and the mark's own documentation) now point at the master.

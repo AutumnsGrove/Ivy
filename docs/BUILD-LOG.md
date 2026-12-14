@@ -1680,7 +1680,8 @@ The Home Screen was a letter tile on iOS until this landed: there was no `apple-
 art, and the mark itself was an image-model render, which the house rule (homelab 2.16) no longer allows.
 
 - **The master** is `web/static/app-icon.svg`: an inbox tray with a V lip and an ivy sprig out of the dip, on a
-  32 unit grid, declared at 512, three flat colours from `tokens.css`. Opaque and full bleed, with every painted
+  32 unit grid, declared at 512, three flat colours from `tokens.css`. The leaves and the bud are drawn, not
+  filled: two arcs, a midrib from base to tip, and the page tone inside so the stem does not show through. Opaque and full bleed, with every painted
   point inside the central 80% circle (radius 12.8), so the same file serves `any` and `maskable`.
 - **The set** is rendered from it by `homelab/scripts/make_icons.sh` and committed: `favicon.svg`,
   `favicon-32.png`, `apple-touch-icon.png` (180, opaque), `icon-192.png`, `icon-512.png`, `maskable-192.png`,
