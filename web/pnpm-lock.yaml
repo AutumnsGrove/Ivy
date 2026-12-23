@@ -12,6 +12,9 @@ importers:
         specifier: 2.4.9
         version: 2.4.9
     devDependencies:
+      '@autumnsgrove/shell':
+        specifier: github:AutumnsGrove/shared-shell#c80cab1e2e629319052a8ee928b681ec7ab3fcc2
+        version: https://codeload.github.com/AutumnsGrove/shared-shell/tar.gz/c80cab1e2e629319052a8ee928b681ec7ab3fcc2
       '@axe-core/playwright':
         specifier: ^4.13.0
         version: 4.13.0(playwright-core@1.63.0)
@@ -109,6 +112,10 @@ packages:
   '@asamuzakjp/dom-selector@9.2.3':
     resolution: {integrity: sha512-MDKmPBa6CfNN1zAJroTl7Uc+nBbcNtfE/F24iROfZAtcLffEeY3IbHR8XeHH5dJBspMYTpAsjEYmnp3tAmoVxw==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
+
+  '@autumnsgrove/shell@https://codeload.github.com/AutumnsGrove/shared-shell/tar.gz/c80cab1e2e629319052a8ee928b681ec7ab3fcc2':
+    resolution: {tarball: https://codeload.github.com/AutumnsGrove/shared-shell/tar.gz/c80cab1e2e629319052a8ee928b681ec7ab3fcc2}
+    version: 0.3.0
 
   '@axe-core/playwright@4.13.0':
     resolution: {integrity: sha512-6YLx+kxXu5GJceG4ozFg+33a2EMTdjYwWGloJ3sb9Kta5pp+ZNS53uxGVog5JetIY8s++P5UrtX+cri+u0VAVg==}
@@ -1541,6 +1548,8 @@ snapshots:
       css-tree: 3.2.1
       is-potential-custom-element-name: 1.0.1
       lru-cache: 11.5.3
+
+  '@autumnsgrove/shell@https://codeload.github.com/AutumnsGrove/shared-shell/tar.gz/c80cab1e2e629319052a8ee928b681ec7ab3fcc2': {}
 
   '@axe-core/playwright@4.13.0(playwright-core@1.63.0)':
     dependencies:
