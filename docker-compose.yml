@@ -15,7 +15,8 @@ services:
     container_name: ivy
     restart: unless-stopped
     # House standard 2.17 (issue #30): measured idle baseline 64.9 MiB (homelab/docs/ivy.md);
-    # 256 MiB covers sync plus an LLM call and the separate 384 MiB swap cap bounds a leak.
+    # 256 MiB leaves headroom for sync plus an LLM call and the 384 MiB memory+swap ceiling leaves
+    # 128 MiB of swap headroom.
     mem_limit: 256m
     memswap_limit: 384m
     # Run as the host deploy user so the bind-mounted data directory is writable
