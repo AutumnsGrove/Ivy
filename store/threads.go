@@ -71,10 +71,15 @@ func (d *DBs) MessagesForThreading(ctx context.Context, accountID string) ([]Thr
 	return out, nil
 }
 
-// ReplaceThreads swaps in one account's conversations in a single transaction:
-// the previous thread rows are dropped, every message's thread_id is cleared and
-// the new assignment is written. Threads are derived from the mirror, so
-// dropping a stale row loses nothing that a rebuild cannot recreate.
+// ReplaceThreads makes one account's stored conversations exactly the given ones, in
+// a single transaction: a thread row no longer proposed is dropped, and a message in
+// no thread loses its thread_id. Threads are derived from the mirror, so dropping a
+// stale row loses nothing that a rebuild cannot recreate.
+//
+// It writes only the rows that differ. A sync pass calls it for the whole account
+// every few minutes, nearly always with nothing changed, and a message row holds its
+// body: SQLite rewrites the whole row to change thread_id, so touching every row
+// writes the whole mailbox to disk (N54).
 //
 // A thread's stored id is not the one the caller proposes. Sync is newest-first,
 // so a conversation's root can arrive after its replies and the algorithm then
@@ -99,34 +104,104 @@ func (d *DBs) ReplaceThreads(ctx context.Context, accountID string, threads []Th
 	if err != nil {
 		return err
 	}
+	stored, err := storedThreadRows(ctx, tx, accountID)
+	if err != nil {
+		return err
+	}
 	ids := assignThreadIDs(accountID, threads, existing)
 
-	if _, err := tx.ExecContext(ctx, `DELETE FROM threads WHERE account_id = ?`, accountID); err != nil {
-		return fmt.Errorf("replace threads for %s: %w", accountID, err)
-	}
-	if _, err := tx.ExecContext(ctx, `UPDATE messages SET thread_id = NULL WHERE account_id = ?`, accountID); err != nil {
-		return fmt.Errorf("replace threads for %s: %w", accountID, err)
-	}
+	wantRows := make(map[string]threadRow, len(threads))
+	wantThread := make(map[string]string, len(existing))
 	for i, th := range threads {
-		id := ids[i]
-		if _, err := tx.ExecContext(ctx, `
-			INSERT INTO threads (id, account_id, root_message_id, subject_norm, last_date, message_count)
-			VALUES (?, ?, ?, ?, ?, ?)`,
-			id, accountID, nullableString(th.RootMessageID), nullableString(th.SubjectNorm),
-			nullableTime(th.LastDate), len(th.MessageIDs)); err != nil {
+		wantRows[ids[i]] = newThreadRow(th)
+		for _, msg := range th.MessageIDs {
+			wantThread[msg] = ids[i]
+		}
+	}
+	for id := range stored {
+		if _, ok := wantRows[id]; ok {
+			continue
+		}
+		if _, err := tx.ExecContext(ctx, `DELETE FROM threads WHERE id = ?`, id); err != nil {
 			return fmt.Errorf("replace threads for %s: %w", accountID, err)
 		}
-		for _, msg := range th.MessageIDs {
-			if _, err := tx.ExecContext(ctx,
-				`UPDATE messages SET thread_id = ? WHERE id = ? AND account_id = ?`, id, msg, accountID); err != nil {
-				return fmt.Errorf("replace threads for %s: %w", accountID, err)
-			}
+	}
+	for id, want := range wantRows {
+		have, ok := stored[id]
+		if ok && have == want {
+			continue
+		}
+		query := `INSERT INTO threads (root_message_id, subject_norm, last_date, message_count, id, account_id)
+			VALUES (?, ?, ?, ?, ?, ?)`
+		if ok {
+			query = `UPDATE threads SET root_message_id = ?, subject_norm = ?, last_date = ?, message_count = ?
+				WHERE id = ? AND account_id = ?`
+		}
+		if _, err := tx.ExecContext(ctx, query, nullableString(want.root), nullableString(want.subject),
+			nullableString(want.lastDate), want.count, id, accountID); err != nil {
+			return fmt.Errorf("replace threads for %s: %w", accountID, err)
+		}
+	}
+	for msg := range existing {
+		if _, ok := wantThread[msg]; !ok {
+			wantThread[msg] = ""
+		}
+	}
+	for msg, id := range wantThread {
+		if existing[msg] == id {
+			continue
+		}
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE messages SET thread_id = ? WHERE id = ? AND account_id = ?`, nullableString(id), msg, accountID); err != nil {
+			return fmt.Errorf("replace threads for %s: %w", accountID, err)
 		}
 	}
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("replace threads for %s: %w", accountID, err)
 	}
 	return nil
+}
+
+// threadRow is a threads row as stored, NULL read as "", so a proposed row can be
+// compared with the one already there.
+type threadRow struct {
+	root, subject, lastDate string
+	count                   int
+}
+
+func newThreadRow(th Thread) threadRow {
+	row := threadRow{root: th.RootMessageID, subject: th.SubjectNorm, count: len(th.MessageIDs)}
+	if !th.LastDate.IsZero() {
+		row.lastDate = formatTime(th.LastDate)
+	}
+	return row
+}
+
+// storedThreadRows reads an account's thread rows by id, fully and closed before
+// anything else runs on the one write connection.
+func storedThreadRows(ctx context.Context, tx *sql.Tx, accountID string) (map[string]threadRow, error) {
+	rows, err := tx.QueryContext(ctx, `
+		SELECT id, COALESCE(root_message_id, ''), COALESCE(subject_norm, ''), COALESCE(last_date, ''), message_count
+		FROM threads WHERE account_id = ?`, accountID)
+	if err != nil {
+		return nil, fmt.Errorf("replace threads for %s: %w", accountID, err)
+	}
+	defer func() { _ = rows.Close() }()
+	out := make(map[string]threadRow)
+	for rows.Next() {
+		var (
+			id  string
+			row threadRow
+		)
+		if err := rows.Scan(&id, &row.root, &row.subject, &row.lastDate, &row.count); err != nil {
+			return nil, fmt.Errorf("replace threads for %s: %w", accountID, err)
+		}
+		out[id] = row
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("replace threads for %s: %w", accountID, err)
+	}
+	return out, nil
 }
 
 // ListThreads returns one account's conversations, newest last date first.

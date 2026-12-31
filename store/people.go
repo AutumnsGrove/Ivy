@@ -25,8 +25,9 @@ type PersonRow struct {
 }
 
 // RebuildPeople recomputes one account's correspondents from its visible mail:
-// every address that appears in a From, To or Cc header. It replaces the
-// account's rows, so it is idempotent. The operator's own addresses are derived
+// every address that appears in a From, To or Cc header. It leaves exactly those
+// rows for the account, writing only the ones that differ, because every sync pass
+// runs it and most find nothing new (N54). The operator's own addresses are derived
 // too and filtered out when read, so the result never depends on which accounts
 // happened to be mirrored first.
 func (d *DBs) RebuildPeople(ctx context.Context, accountID string) error {
@@ -91,18 +92,70 @@ func (d *DBs) RebuildPeople(ctx context.Context, accountID string) error {
 		return fmt.Errorf("rebuild people: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
-	if _, err := tx.ExecContext(ctx, `DELETE FROM people WHERE account_id = ?`, accountID); err != nil {
-		return fmt.Errorf("rebuild people: clear: %w", err)
+	stored, err := storedPeople(ctx, tx, accountID)
+	if err != nil {
+		return err
+	}
+	for addr := range stored {
+		if people[addr] != nil {
+			continue
+		}
+		if _, err := tx.ExecContext(ctx, `DELETE FROM people WHERE address = ? AND account_id = ?`, addr, accountID); err != nil {
+			return fmt.Errorf("rebuild people: clear: %w", err)
+		}
 	}
 	for addr, e := range people {
+		want := personValues{e.name, e.count, formatTime(e.first), formatTime(e.last), e.subject}
+		if have, ok := stored[addr]; ok && have == want {
+			continue
+		}
 		if _, err := tx.ExecContext(ctx,
 			`INSERT INTO people (address, account_id, name, message_count, first_seen, last_seen, last_subject)
-			 VALUES (?, ?, ?, ?, ?, ?, ?)`,
-			addr, accountID, e.name, e.count, formatTime(e.first), formatTime(e.last), e.subject); err != nil {
+			 VALUES (?, ?, ?, ?, ?, ?, ?)
+			 ON CONFLICT(address, account_id) DO UPDATE SET
+				name=excluded.name, message_count=excluded.message_count, first_seen=excluded.first_seen,
+				last_seen=excluded.last_seen, last_subject=excluded.last_subject`,
+			addr, accountID, want.name, want.count, want.first, want.last, want.subject); err != nil {
 			return fmt.Errorf("rebuild people: insert: %w", err)
 		}
 	}
 	return tx.Commit()
+}
+
+// personValues is a people row's derived columns as stored, so a recomputed row can
+// be compared with the one already there.
+type personValues struct {
+	name        string
+	count       int
+	first, last string
+	subject     string
+}
+
+// storedPeople reads an account's people rows by address, fully and closed before
+// anything else runs on the one write connection.
+func storedPeople(ctx context.Context, tx *sql.Tx, accountID string) (map[string]personValues, error) {
+	rows, err := tx.QueryContext(ctx, `
+		SELECT address, name, message_count, COALESCE(first_seen, ''), COALESCE(last_seen, ''), last_subject
+		FROM people WHERE account_id = ?`, accountID)
+	if err != nil {
+		return nil, fmt.Errorf("rebuild people: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	out := map[string]personValues{}
+	for rows.Next() {
+		var (
+			addr string
+			p    personValues
+		)
+		if err := rows.Scan(&addr, &p.name, &p.count, &p.first, &p.last, &p.subject); err != nil {
+			return nil, fmt.Errorf("rebuild people: %w", err)
+		}
+		out[addr] = p
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("rebuild people: %w", err)
+	}
+	return out, nil
 }
 
 // decodeAddresses reads the stored header JSON: one address for From, an array

@@ -1789,3 +1789,17 @@ real browser or the potato.
   `systemctl reset-failed` and `restart ivy-update.path`; the re-sync then rewrote the service unit and the update
   went through (`r603.f96e8e3`). Worth deciding whether `install.sh` should also rewrite the *path* triggered units
   on upgrade, or whether the deployment doc should say "re-run install.sh after any change to `deploy/`".
+
+- **N54 fixed 2026-12-30, not deployed yet** · `store/threads.go`, `store/people.go` · Ivy wrote 128 GB to the
+  board's SD card in 92 hours, 93% of everything written there since boot, with an idle mailbox. Every sync pass ends in `Settle`,
+  and the worker makes a pass at least every five minutes. `ReplaceThreads` set `thread_id` to NULL on every message
+  of the account and then set it back. A `messages` row holds its raw bytes, text and HTML inline, so SQLite rewrote
+  every body, twice into the WAL and once more at the checkpoint: 108 MB a pass for 2,476 messages, about 1 GB an
+  hour. It now compares first and writes only the thread rows and messages that differ; `RebuildPeople` had the
+  same shape at a smaller size (66 KB a pass) and does the same. On a copy of the real mirror a settle at rest went
+  from 38.9 MB of WAL to 0, and old and new code left identical `threads`, `people` and `thread_id` from the same
+  scrambled start. Tests: `store/idlewrites_test.go` and `TestAnIdleFetchDoesNotRewriteTheMailbox` (3.96 MB before,
+  20 KB after). What is left of an idle pass is its folder and `sync_state` rows, 157 KB for 12 folders.
+  **Probably the same cause, watch after the deploy:** the `cannot record sync state ... context deadline exceeded`
+  warnings and the one `a paid answer could not be stored`, since that transaction held the only write connection
+  for up to 45 seconds and both writes have a deadline.

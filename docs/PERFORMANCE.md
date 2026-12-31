@@ -162,6 +162,13 @@ So People, rules and the backfill together are about a fifth of a settle; the re
 queue. If the potato shows a settle that is too dear, that is where to look first, and the cheap fix is
 the same for all of them: skip the whole-mailbox passes when the sync stored and hid nothing.
 
+**An idle pass writes nothing that grows with the mailbox.** The table above timed `Settle` and missed what it
+wrote: 108 MB to the SD card per pass on the real mailbox, because the thread rebuild touched every message row and
+a row carries its body (N54 in `papercuts.md`). The thread and People passes now write only rows that differ, so a
+settle at rest writes 0 bytes and an idle fetch only its folder and `sync_state` rows. The budget is a test:
+`TestAnIdleFetchDoesNotRewriteTheMailbox` allows 256 KiB. The same benchmark on an Apple M4, before and after:
+`Settle` 22.5 ms to 6.9 ms at 1k messages and 124.0 ms to 41.1 ms at 5k.
+
 ## 3b. Dev-loop budgets (settled, round 21: both product and loop speed)
 
 Our own feedback loop is measured like the product, because slow tests stop being run:
